@@ -83,6 +83,15 @@ lib import: './SDL/include/SDL3/SDL_joystick.h'.
 
 lib import: './SDL/include/SDL3/SDL_events.h'.
 
+"other features"
+lib import: './SDL/include/SDL3/SDL_asyncio.h'.
+lib import: './SDL/include/SDL3/SDL_loadso.h'.
+lib import: './SDL/include/SDL3/SDL_locale.h'.
+lib import: './SDL/include/SDL3/SDL_platform.h'.
+lib import: './SDL/include/SDL3/SDL_system.h'.
+lib import: './SDL/include/SDL3/SDL_tray.h'.
+
+
 "Generation signals an error, but the main work is done anyway:"
 lib generate.
 
