@@ -2,7 +2,7 @@ Welcome to the PharoSDL3 wiki!
 
 The following snippet should serve to generate again the bindings using CIG:
 
-(For the record: SDL v3.2.8; Pharo 12; CIG on [this commit](https://github.com/estebanlm/pharo-cig/commit/a054077949b6e325e7d2d9bbe706e7834be1b348)).
+(For the record: SDL v3.2.10; Pharo 12; CIG on [this commit](https://github.com/estebanlm/pharo-cig/commit/a054077949b6e325e7d2d9bbe706e7834be1b348)).
 
 ```smalltalk 
 lib := CigCLibraryGenerator new.
@@ -120,3 +120,119 @@ evts := evts copyWithout: S3SDLMappedEvent.
 evts do: [ :e | e superclass: S3SDLMappedEvent ]
 ```
 
+Method rename post-processing script (pair-programmed with @tesonep, applied in https://github.com/pharo-graphics/PharoSDL3/commit/06b717f77afada9ecf6325af6e75ff4ef530846a):
+
+```smalltalk
+prefixRules := {
+	'SDL_GL_' -> 'gl'.
+	'SDL_EGL_' -> 'egl'.
+	'SDL_GPU' -> 'gpu'.
+	'SDL_GUID' -> 'guid'.
+	'SDL_Create' -> 'new'.
+	'SDL_' -> '' }.
+
+"First pass, fix prefixes"
+renames := LibSDL3 selectors sorted
+	select: [ :each | prefixRules anySatisfy: [ :rule | each beginsWith: rule key ] ] 
+	thenCollect: [ :oldSelector |
+		| newSelector rule newSelector |
+		rule := prefixRules detect: [ :rule | oldSelector beginsWith: rule key ].
+		newSelector := oldSelector allButFirst: rule key size.
+		newSelector := rule value, newSelector.
+		oldSelector -> newSelector ].
+
+"Convert underscores to CamelCase"
+renames withIndexDo: [ :assoc :index |
+	| newSelector |
+	newSelector := assoc value.
+	(assoc value includes: $_) ifTrue: [
+		newSelector :=
+			String streamContents: [ :writeStream | | readStream |
+				readStream := newSelector readStream.
+				[ readStream atEnd ] whileFalse: [
+					writeStream nextPutAll: (readStream upTo: $_) capitalized ] ].
+		renames
+			at: index
+			put: assoc key -> newSelector ] ].
+
+"Make first letter lowercase"
+renames withIndexDo: [ :assoc :index |
+	| newSelector |
+	newSelector := assoc value.
+	newSelector at: 1 put: (newSelector first asLowercase).
+	renames
+		at: index
+		put: assoc key -> newSelector ].
+
+"model := (RBNamespace onEnvironment: (RBPackageEnvironment packageNames: #('SDL3' 'SDL3-Own' 'SDL3-Tests'))).
+renames do: [ :assoc |
+	| changes |
+	changes := 
+    (ReRenameMethodRefactoring new
+        model: model;
+        renameMethod: assoc key
+        	in: LibSDL3
+			to: assoc value
+			permutation: (1 to: assoc key numArgs);
+        renameChanges) changes.
+
+	changes do: #execute ] displayingProgress: [ :each | each asString ].
+"
+
+env := RBPackageEnvironment packageNames: #('SDL3' 'SDL3-Own' 'SDL3-Tests').
+model := RBNamespace onEnvironment: env.
+allChanges := renames flatCollect: [ :assoc |
+	| changes |
+	changes := (ReRenameMethodRefactoring new
+        model: model;
+        renameMethod: assoc key
+        	in: LibSDL3
+			to: assoc value
+			permutation: (1 to: assoc key numArgs);
+        renameChanges) changes ].
+
+allChanges do: #generateChanges.
+```
+
+It was executed in Pharo 12 with this patch in `RBMethod`:
+```
+refersToSymbol: aSymbol
+
+	| searcher |
+	searcher := self parserTreeSearcher.
+	searcher
+		matches: aSymbol printString do: [ :node :answer | true ];
+		matches: '`#literal' do: [ :node :answer |
+			answer or: [
+			(node parent isMessage and: [(node parent selector beginsWith: 'ffiCall') not]) and: [
+			self literal: node value containsReferenceTo: aSymbol ] ] ].
+	aSymbol isValidSelector ifTrue: [
+		searcher
+			matches: '`@object '
+				, (self parseTreeSearcherClass buildSelectorString: aSymbol)
+			do: [ :node :answer | true ] ].
+	^ searcher executeTree: self parseTree initialAnswer: false
+
+
+
+
+	"refersToSymbol: aSymbol
+    ""Returns whether the receiver, a Method, refers to the symbol, aSymbol.""
+    
+    | searcher |
+    searcher := self parserTreeSearcher.
+    searcher
+        matches: aSymbol printString do: [ :node :answer | true ];
+        matches: '`#literal'
+            do:
+                [ :node :answer | answer or: [ 
+                    (node parent selector beginsWith: 'ffiCall') not and:  
+                        [self literal: node value containsReferenceTo: aSymbol] ] ].
+    (OCScanner isSelector: aSymbol)
+        ifTrue: [ searcher
+                matches:
+                    '`@object '
+                        , (self parseTreeSearcherClass buildSelectorString: aSymbol)
+                do: [ :node :answer | true ] ].
+    ^ searcher executeTree: self parseTree initialAnswer: false"
+```
