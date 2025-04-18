@@ -195,7 +195,7 @@ allChanges do: #generateChanges.
 ```
 
 It was executed in Pharo 12 with this patch in `RBMethod`:
-```
+```smalltalk
 refersToSymbol: aSymbol
 
 	| searcher |
@@ -212,27 +212,4 @@ refersToSymbol: aSymbol
 				, (self parseTreeSearcherClass buildSelectorString: aSymbol)
 			do: [ :node :answer | true ] ].
 	^ searcher executeTree: self parseTree initialAnswer: false
-
-
-
-
-	"refersToSymbol: aSymbol
-    ""Returns whether the receiver, a Method, refers to the symbol, aSymbol.""
-    
-    | searcher |
-    searcher := self parserTreeSearcher.
-    searcher
-        matches: aSymbol printString do: [ :node :answer | true ];
-        matches: '`#literal'
-            do:
-                [ :node :answer | answer or: [ 
-                    (node parent selector beginsWith: 'ffiCall') not and:  
-                        [self literal: node value containsReferenceTo: aSymbol] ] ].
-    (OCScanner isSelector: aSymbol)
-        ifTrue: [ searcher
-                matches:
-                    '`@object '
-                        , (self parseTreeSearcherClass buildSelectorString: aSymbol)
-                do: [ :node :answer | true ] ].
-    ^ searcher executeTree: self parseTree initialAnswer: false"
 ```
