@@ -95,15 +95,13 @@ lib import: './SDL/include/SDL3/SDL_tray.h'.
 "Generation signals an error, but the main work is done anyway:"
 lib generate.
 
-"Or log progress via:
-logger := MemoryLogger new.
-logger runDuring: [ lib generate ].
-logger recordings asStringWithCr"
-
 
 "After the error:"
-
 S3SDL3Typedef initialize. "There was a problem with the order of variables in the generated #initialize... run it again."
+"(Anyway, we must manually sort the lines of this method to allow the right initialization on load)"
+
+"Delete unneeded code"
+S3SDL_DUMMY_ENUM removeFromSystem.
 
 "Re-try struct initialization. The result should be empty:"
 Array streamContents: [ :stream |
