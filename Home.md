@@ -211,3 +211,39 @@ refersToSymbol: aSymbol
 			do: [ :node :answer | true ] ].
 	^ searcher executeTree: self parseTree initialAnswer: false
 ```
+
+The enumerations were renamed with the following script ([this commit](https://github.com/pharo-graphics/PharoSDL3/pull/7/commits/66f6df3e9117b05cae9443b54342a7cb5394dd3f)):
+
+```smalltalk
+(S3Enumeration allSubclasses sorted: [:a :b | a name < b name])
+	select: [ :each |
+		(each classSide includesSelector: #enumDecl) and: [ 
+			({S3SDLWindowFlags. S3SDLMessageBoxFlags. S3SDLInitFlags} includes: each) not ] ]	
+	thenDo: [ :enumClass |
+		| renames env model allChanges |
+		renames := enumClass enumDeclToCamelCaseDictionary.
+
+		"Apply rename refactorings"
+
+		env := RBPackageEnvironment packageNames: #('SDL3' 'SDL3-Own' 'SDL3-Tests' 'SDL3-Image').
+		env := env & (RBSelectorEnvironment new addMethod: (enumClass classSide >> #enumDecl); yourself) not.
+		model := RBNamespace onEnvironment: env.
+
+		allChanges := OrderedCollection new.
+		renames keysAndValuesDo: [ :oldName :newName |
+			allChanges addAll: (ReRenameMethodRefactoring new
+		        model: model;
+		        renameMethod: oldName
+		        	in: enumClass classSide
+					to: newName
+					permutation: #();
+		        renameChanges) changes ].
+
+		allChanges := allChanges reject: [ :e |
+			e class = RBAddMethodChange and: [
+				"e protocol ~= #'accessing enum'"
+				(e selector beginsWith: 'enumDecl') and: [ 
+					e changeClassName = enumClass name ] ] ].
+		
+		allChanges do: #generateChanges ]
+```
