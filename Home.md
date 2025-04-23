@@ -246,3 +246,75 @@ The enumerations were renamed with the following script ([this commit](https://g
 		
 		allChanges do: #generateChanges ]
 ```
+
+
+The following script renames the classes (see [commit](https://github.com/pharo-graphics/PharoSDL3/commit/83625ee1c8655c757f612a55e96b9c29644d79fe) and next).
+```smalltalk
+#(
+'S3SDL_'
+'S3SDL3'
+'S3SDL'
+'S3'
+) do: [ :oldPrefix |
+		| renames |
+		renames := Smalltalk allClassesAndTraits
+			select: [ :each | each name beginsWith: oldPrefix ]
+			thenCollect: [ :each |
+				| newName |
+				"Remove old prefix"
+				newName := each name withoutPrefix: oldPrefix.
+
+				"Convert underscores to CamelCase"
+				newName := String streamContents: [ :writeStream | | readStream |
+						readStream := newName readStream.
+						[ readStream atEnd ] whileFalse: [
+							writeStream nextPutAll: (readStream upTo: $_) capitalized ] ].
+
+				"Add the new prefix"
+				newName := 'SDL3', newName.
+
+				each -> newName ].
+
+	renames do: [ :each |
+		(ReRenameClassRefactoring rename: each key name to: each value)
+			execute ]	
+	]
+```
+
+This script renamed all struct methods that had underscores to camelCased ([commit 34a7aac10](https://github.com/pharo-graphics/PharoSDL3/commit/34a7aac10f73bebbaef34aa645c263f31b91c0de)):
+```smalltalk
+SDL3Structure allSubclasses do: [ :structClass |
+	| renames env model allChanges |
+	renames := OrderedDictionary new.
+	structClass selectors
+		select: [:selector | selector includes: $_ ]
+		thenCollect: [ :selector |
+			| newName |
+			newName := String streamContents: [ :writeStream | | readStream |
+			readStream := selector readStream.
+			[ readStream atEnd ] whileFalse: [
+				writeStream nextPutAll: (readStream upTo: $_) capitalized ] ].
+			newName := newName uncapitalized.
+			renames add: selector -> newName ].
+
+	"Apply rename refactorings"
+	env := RBPackageEnvironment packageNames: #('SDL3' 'SDL3-Own' 'SDL3-Tests' 'SDL3-Image').
+	model := RBNamespace onEnvironment: env.
+
+	allChanges := OrderedCollection new.
+	renames keysAndValuesDo: [ :oldName :newName |
+		allChanges addAll: (ReRenameMethodRefactoring new
+	        model: model;
+	        renameMethod: oldName
+	        	in: structClass
+				to: newName
+				permutation: (1 to: oldName numArgs);
+	        renameChanges) changes ].
+
+	allChanges := allChanges reject: [ :e |
+		e class = RBAddMethodChange and: [
+			(e changeClassName = #LibSDL3) or: [ 
+			(e selector = #fieldsDesc) ] ] ].
+	
+	allChanges do: #generateChanges ]
+```
