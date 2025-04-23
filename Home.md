@@ -213,13 +213,11 @@ refersToSymbol: aSymbol
 	^ searcher executeTree: self parseTree initialAnswer: false
 ```
 
-The enumerations were renamed with the following script ([this commit](https://github.com/pharo-graphics/PharoSDL3/pull/7/commits/66f6df3e9117b05cae9443b54342a7cb5394dd3f)):
+The enumerations were renamed with the following script ([this commit](https://github.com/pharo-graphics/PharoSDL3/pull/7/commits/66f6df3e9117b05cae9443b54342a7cb5394dd3f) and 3 extra classes afterwards):
 
 ```smalltalk
 (S3Enumeration allSubclasses sorted: [:a :b | a name < b name])
-	select: [ :each |
-		(each classSide includesSelector: #enumDecl) and: [ 
-			({S3SDLWindowFlags. S3SDLMessageBoxFlags. S3SDLInitFlags} includes: each) not ] ]	
+	select: [ :enumClass | enumClass classSide includesSelector: #enumDecl ]	
 	thenDo: [ :enumClass |
 		| renames env model allChanges |
 		renames := enumClass enumDeclToCamelCaseDictionary.
