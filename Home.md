@@ -102,6 +102,7 @@ S3SDL3Typedef initialize. "There was a problem with the order of variables in th
 
 "Delete unneeded code"
 S3SDL_DUMMY_ENUM removeFromSystem.
+S3SDL_alignment_test removeFromSystem.
 
 "Re-try struct initialization. The result should be empty:"
 Array streamContents: [ :stream |
