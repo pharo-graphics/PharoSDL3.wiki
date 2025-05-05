@@ -1,6 +1,6 @@
 Welcome to the PharoSDL3 wiki!
 
-The following snippet should serve to generate again the bindings using CIG:
+The following snippet should serve to generate again the bindings using [CIG](https://github.com/estebanlm/pharo-cig):
 
 (For the record: SDL v3.2.10; Pharo 12; CIG on [this commit](https://github.com/estebanlm/pharo-cig/commit/a054077949b6e325e7d2d9bbe706e7834be1b348)).
 
