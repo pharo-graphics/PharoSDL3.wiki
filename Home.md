@@ -2,6 +2,38 @@ Welcome to the PharoSDL3 wiki!
 
 [This PR](https://github.com/pharo-graphics/PharoSDL3/pull/12) will serve as a basis for the next time we need to re-generate from scratch the FFI bindings.
 
+After PR 12:
+
+Events hierarchy: Add 2 intermediate abstract classes (04c6b43f962c10c931435f60d076fdae870a1b8d):
+```smalltalk
+superclass :=
+	(SDL3MappedEvent << #SDL3WindowIDEvent
+		slots: {};
+		tag: 'Own';
+		package: 'SDL3') install.
+
+SDL3MappedEvent subclasses
+	select: [ :each | each includesSelector: #windowID ]
+	thenDo: [ :each | each superclass: superclass ].
+
+
+superclass :=
+	(SDL3MappedEvent << #SDL3MouseEvent
+		slots: {};
+		tag: 'Own';
+		package: 'SDL3') install.
+
+SDL3MappedEvent allSubclasses
+	select: [ :each |
+		(each name includesSubstring: 'Mouse')
+		and: [ (each includesSelector: #which)
+		and: [ (each includesSelector: #x) ] ] ]
+	thenDo: [ :each | each superclass: superclass ]
+```
+
+
+
+
 Old contents:
 
 ---
