@@ -4,7 +4,7 @@ Welcome to the PharoSDL3 wiki!
 
 After PR 12:
 
-Events hierarchy: Add 2 intermediate abstract classes (04c6b43f962c10c931435f60d076fdae870a1b8d):
+Events hierarchy: Add 2 intermediate abstract classes ([04c6b43f962c10c931435f60d076fdae870a1b8d](https://github.com/pharo-graphics/PharoSDL3/commit/04c6b43f962c10c931435f60d076fdae870a1b8d)):
 ```smalltalk
 superclass :=
 	(SDL3MappedEvent << #SDL3WindowIDEvent
