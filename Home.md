@@ -4,7 +4,7 @@ Welcome to the PharoSDL3 wiki!
 
 After PR 12:
 
-Events hierarchy: Add 2 intermediate abstract classes ([04c6b43f962c10c931435f60d076fdae870a1b8d](https://github.com/pharo-graphics/PharoSDL3/commit/04c6b43f962c10c931435f60d076fdae870a1b8d)):
+A. Events hierarchy: Add 2 intermediate abstract classes ([commit](https://github.com/pharo-graphics/PharoSDL3/commit/04c6b43f962c10c931435f60d076fdae870a1b8d)):
 ```smalltalk
 superclass :=
 	(SDL3MappedEvent << #SDL3WindowIDEvent
@@ -31,6 +31,16 @@ SDL3MappedEvent allSubclasses
 	thenDo: [ :each | each superclass: superclass ]
 ```
 
+B. Event hierarchy: delete unneeded API ([commit](https://github.com/pharo-graphics/PharoSDL3/commit/d41ca89450517c71f2e86653c282ed48204cc65d))
+```smalltalk
+SDL3MappedEvent allSubclassesDo: [ :each | each removeSelector: #type ].
+
+(SDL3MappedEvent allSubclasses copyWithout: SDL3UserEvent) 
+	do: [ :eachClass |
+		(eachClass selectorsInProtocol: #'accessing - structure variables')
+			select: [ :eachSelector | eachSelector last = $: ]
+			thenDo: [ :eachSelector | eachClass removeSelector: eachSelector ] ].
+```
 
 
 
