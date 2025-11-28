@@ -41,3 +41,16 @@ SDL3MappedEvent allSubclassesDo: [ :each | each removeSelector: #type ].
 			select: [ :eachSelector | eachSelector last = $: ]
 			thenDo: [ :eachSelector | eachClass removeSelector: eachSelector ] ].
 ```
+
+C. Fix argument name from `_Bool` to `bool` ([commit](https://github.com/pharo-graphics/PharoSDL3/commit/91f3f2be3aefd46c017034f4c019546134100102))
+```smalltalk
+LibSDL3 compile: '_Bool '.
+(ReRenameMethodRefactoring new
+	model: (RBNamespace onEnvironment: LibSDL3 asEnvironment);
+	renameMethod: #_Bool
+	in: LibSDL3
+	to: 'bool'
+	permutation: #(  );
+	renameChanges) execute.
+LibSDL3 removeSelector: #bool
+```
