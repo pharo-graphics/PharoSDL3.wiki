@@ -10,7 +10,7 @@ Metacello new
 
 ## Tables
 ```smalltalk
-"==General=="
+"== General =="
 
 analysis := FFICallAnalyzer new
 	methodSelectionBlock: [ :aFFICall |
@@ -22,7 +22,7 @@ analysis := FFICallAnalyzer new
 	
 analysis sortByFunctionName.
 
-"==LibSDL3 API==
+"== LibSDL3 API =="
 writeStream := '' writeStream.
 analysis ffiCalls do: [ :each |
 	writeStream << '| `'.
@@ -33,7 +33,7 @@ analysis ffiCalls do: [ :each |
 writeStream contents.
 
 
-"==High-level API=="
+"== High-level API =="
 callsByObject := Dictionary new.
 analysis ffiCalls do: [ :each |
 	each method senders
