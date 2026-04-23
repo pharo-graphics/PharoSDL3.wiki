@@ -24,6 +24,9 @@ analysis sortByFunctionName.
 
 "== LibSDL3 API =="
 writeStream := '' writeStream.
+writeStream
+	<< '| C function | Pharo LibSDL3 selector |'; lf;
+	<< '| - | - |'; lf.
 analysis ffiCalls do: [ :each |
 	writeStream << '| `'.
 	writeStream << each functionName.
@@ -47,7 +50,7 @@ callsByObject keys sorted do: [ :eachName |
 	writeStream
 		lf;
 		<< '## '; << eachName; lf; lf;
-		<< '| Function name | Pharo method |'; lf;
+		<< '| C function | Pharo method |'; lf;
 		<< '| - | - |'; lf.
 	(callsByObject at: eachName) do: [ :eachAssoc |
 		writeStream << '| `'.
